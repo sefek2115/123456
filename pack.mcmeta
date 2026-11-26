@@ -1,0 +1,14 @@
+{
+  "pack": {
+    "description": "Swiateczny Pack (26.1.2) - snieg i ozdoby",
+    "pack_format": 84,
+    "min_format": [
+      84,
+      0
+    ],
+    "max_format": [
+      84,
+      0
+    ]
+  }
+}
