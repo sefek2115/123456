@@ -1,0 +1,55 @@
+name: Build Swiateczny Tab Mod
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+
+      - name: Locate project and prepare Gradle wrapper
+        id: locate
+        run: |
+          BUILD_FILE=$(find . -maxdepth 3 -name "build.gradle" | head -n 1)
+          if [ -z "$BUILD_FILE" ]; then
+            echo "Nie znaleziono build.gradle!"
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$BUILD_FILE")
+          echo "project_dir=$PROJECT_DIR" >> $GITHUB_OUTPUT
+          cd "$PROJECT_DIR"
+          gradle wrapper --gradle-version 9.7.0 --distribution-type bin
+          ./gradlew wrapper --gradle-version 9.7.0 --distribution-type bin
+          sed -i 's/\r$//' ./gradlew
+          chmod +x ./gradlew
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-root-directory: ${{ steps.locate.outputs.project_dir }}
+
+      - name: Build Mod JAR
+        working-directory: ${{ steps.locate.outputs.project_dir }}
+        run: ./gradlew build
+
+      - name: Upload Mod Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: swiateczny-tab-26.1.2
+          path: |
+            ${{ steps.locate.outputs.project_dir }}/build/libs/*.jar
+            !${{ steps.locate.outputs.project_dir }}/build/libs/*-sources.jar
+            !${{ steps.locate.outputs.project_dir }}/build/libs/*-dev.jar
+          if-no-files-found: error

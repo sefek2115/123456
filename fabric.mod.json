@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "swiateczny-tab",
+  "version": "${version}",
+  "name": "Swiateczny Tab",
+  "description": "Christmas lights, snow and settings menu (.) for Minecraft 26.1.2.",
+  "authors": [
+    "Community"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.example.swiatecznytab.client.SwiatecznyTabClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "fabric-api": "*"
+  }
+}
